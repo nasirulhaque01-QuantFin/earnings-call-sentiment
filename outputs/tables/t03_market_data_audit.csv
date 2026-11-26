@@ -1,0 +1,11 @@
+metric,value
+tickers requested,100
+tickers returned,100
+tickers missing,0
+median trading days per ticker,1912
+price start,2017-08-21
+price end,2025-03-28
+market proxy days,1912
+factor days,15854
+mean daily mkt_rf (bp),2.9
+mean daily rf (bp),1.72

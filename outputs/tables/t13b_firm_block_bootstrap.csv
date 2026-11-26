@@ -1,0 +1,2 @@
+statistic,point_estimate,boot_mean,ci_lower_2.5,ci_upper_97.5,boot_se,share_same_sign,replications,firms_resampled
+"Tone coefficient on CAR[1,5] (bp per SD)",-2.4537756115832368,-2.4614931246073835,-17.235335851367644,12.241376250943489,7.509301081354024,0.621,2000,100

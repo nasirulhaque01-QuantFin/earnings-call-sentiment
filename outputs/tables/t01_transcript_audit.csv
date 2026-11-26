@@ -1,0 +1,14 @@
+metric,value
+calls,2397.0
+tickers,100.0
+sectors,11.0
+median words per call,8641.0
+median MD words,3060.0
+median QA words,5246.0
+median MD sentences,137.0
+median QA sentences,252.0
+MD share of words (median),0.362
+calls with empty QA,10.0
+split via operator cue,2180.0
+split via operator fallback,211.0
+unsplit,5.0

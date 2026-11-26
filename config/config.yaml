@@ -1,0 +1,166 @@
+# =============================================================================
+# Earnings Call Sentiment Analyzer -- master configuration
+# =============================================================================
+# Every parameter that defines the research design lives here. No magic numbers
+# in the pipeline scripts. Changing this file and re-running `make all`
+# reproduces the entire study end to end.
+# -----------------------------------------------------------------------------
+
+project:
+  name: "Earnings Call Sentiment and Post-Earnings Announcement Drift"
+  short_name: "ecsa"
+  random_seed: 20260903
+
+paths:
+  data_raw: "data/raw"
+  data_interim: "data/interim"
+  data_processed: "data/processed"
+  data_external: "data/external"
+  outputs: "outputs"
+  figures: "outputs/figures"
+  tables: "outputs/tables"
+  models: "outputs/models"
+  logs: "logs"
+
+# -----------------------------------------------------------------------------
+# 1. SAMPLE CONSTRUCTION
+# -----------------------------------------------------------------------------
+sample:
+  # Calendar window for the earnings calls that enter the study.
+  start_date: "2019-01-01"
+  end_date: "2024-12-31"
+
+  # Basket construction. Tickers are drawn from the current S&P 500 membership
+  # list (Wikipedia snapshot, saved to data/external) and stratified across the
+  # 11 GICS sectors so that no single sector dominates the panel.
+  n_tickers: 100
+  stratify_by_sector: true
+  # Require a ticker to have at least this many usable calls to enter the basket.
+  min_calls_per_ticker: 18
+
+  # Minimum transcript length (in whitespace tokens) for a call to be usable.
+  min_transcript_words: 1500
+
+# -----------------------------------------------------------------------------
+# 2. TEXT PROCESSING
+# -----------------------------------------------------------------------------
+text:
+  # Transcripts are split into the scripted management presentation and the
+  # unscripted analyst Q&A. Tone in the two sections is scored separately
+  # because the literature finds the unscripted portion is more informative.
+  section_split: true
+  # Sentences shorter than this (in word tokens) are dropped: they are almost
+  # always operator boilerplate, speaker labels, or transcription artefacts.
+  min_sentence_words: 5
+  max_sentence_words: 120
+  # Boilerplate lines matching these patterns are removed before scoring.
+  drop_operator_turns: true
+  drop_safe_harbor: true
+
+# -----------------------------------------------------------------------------
+# 3. SENTIMENT MODELS
+# -----------------------------------------------------------------------------
+finbert:
+  model_name: "ProsusAI/finbert"
+  # Inference runs in PyTorch (fp32). ONNX and int8 paths were benchmarked and
+  # rejected: int8 dynamic quantisation moved 13% of sentence labels, which is
+  # too much distortion to carry into published estimates for a ~3.8x speed-up.
+  backend: "pytorch"
+  max_length: 128          # sentence-level scoring; 128 wordpieces covers >99%
+  batch_size: 64
+  device: "auto"           # auto -> cuda if available else cpu
+  fp32_threads: 12         # torch intra-op threads on CPU
+  # Cap on sentences scored per call. Sentences are NOT truncated arbitrarily:
+  # a call over the cap is reduced by an evenly spaced (systematic) subsample so
+  # that both the prepared remarks and the later Q&A stay proportionally
+  # represented. At the median call length (~400 sentences) a cap of 200 samples
+  # half the sentences, which attenuates the call-level tone measure by roughly
+  # 5% -- quantified in docs/METHODOLOGY.md.
+  max_sentences_per_call: 200
+  # Write a checkpoint every N calls so a multi-hour run is resumable.
+  checkpoint_every: 50
+  # Sentences are pooled across this many calls before inference. Deeper pools
+  # make length bucketing pay off and avoid ragged trailing batches.
+  calls_per_batch: 16
+
+loughran_mcdonald:
+  # The LM Master Dictionary (86,486 words with sentiment category flags) is
+  # redistributed inside the `pysentiment2` PyPI package. We extract it rather
+  # than scrape the SRAF Google Drive links, which are rate limited.
+  source_package: "pysentiment2"
+  source_member: "pysentiment2/static/LM.csv"
+  local_csv: "data/external/LoughranMcDonald_MasterDictionary.csv"
+  # LM (2011) negation rule: a positive word is flipped to negative if any of
+  # the `negation_window` preceding words is a negator.
+  negation_window: 3
+  negators: ["no", "not", "none", "neither", "never", "nobody", "nothing",
+             "nowhere", "cannot", "cant", "wont", "dont", "doesnt", "didnt",
+             "isnt", "arent", "wasnt", "werent", "hasnt", "havent", "hadnt"]
+
+# -----------------------------------------------------------------------------
+# 4. MARKET DATA
+# -----------------------------------------------------------------------------
+market:
+  price_source: "yfinance"
+  market_proxy: "SPY"
+  # Ken French data library: daily 5-factor model plus momentum.
+  ff_daily_url: "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_5_Factors_2x3_daily_CSV.zip"
+  mom_daily_url: "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Momentum_Factor_daily_CSV.zip"
+  # Pad the download window so estimation windows before the first event and
+  # event windows after the last event are fully covered.
+  price_pad_days_before: 500
+  price_pad_days_after: 90
+
+# -----------------------------------------------------------------------------
+# 5. EVENT STUDY DESIGN
+# -----------------------------------------------------------------------------
+event_study:
+  # Timing convention. A call held at or after `after_hours_cutoff` local
+  # exchange time cannot be traded on until the following session, so event day
+  # 0 is set to the next trading day. Calls before the cutoff are same-day.
+  after_hours_cutoff: "16:00"
+  timezone: "America/New_York"
+
+  # Estimation window for the normal-return model, in trading days relative to
+  # event day 0. Ends well before the event to avoid contamination.
+  estimation_start: -252
+  estimation_end: -31
+  min_estimation_obs: 120
+
+  # Normal-return benchmarks estimated for every event.
+  models: ["market_adjusted", "market_model", "ff3", "ff5_mom"]
+  primary_model: "ff3"
+
+  # Cumulative abnormal-return windows (inclusive, in trading days).
+  car_windows:
+    - [0, 0]      # announcement-day reaction
+    - [-1, 1]     # short announcement window
+    - [1, 1]      # first post-announcement day
+    - [1, 2]
+    - [1, 3]
+    - [1, 5]      # PRIMARY drift window
+    - [1, 10]
+    - [1, 21]     # one-month drift
+  primary_window: [1, 5]
+
+  # Winsorise abnormal returns at these percentiles to blunt the influence of
+  # a handful of extreme observations.
+  winsorize: 0.01
+
+# -----------------------------------------------------------------------------
+# 6. INFERENCE
+# -----------------------------------------------------------------------------
+inference:
+  # Standard errors for cross-sectional regressions.
+  cluster_dims: ["ticker", "event_date"]   # two-way clustering (Cameron et al.)
+  newey_west_lags: 5
+  # Non-parametric and standardised event-study tests to report alongside the
+  # plain cross-sectional t-test.
+  tests: ["t_test", "patell", "bmp", "corrado_rank", "generalized_sign"]
+  bootstrap_reps: 2000
+
+portfolios:
+  n_quantiles: 5
+  # Portfolios are formed at the close of event day 0 and held through the end
+  # of the primary CAR window; returns are equal weighted.
+  weighting: "equal"

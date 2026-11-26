@@ -1,0 +1,7 @@
+metric,value
+sentences scored,4000.0
+label agreement (%),62.875
+correlation of sentence tone,0.4655221776174219
+LM scores neutral (%),61.199999999999996
+FinBERT scores neutral (%),53.300000000000004
+LM has no sentiment word (%),58.699999999999996

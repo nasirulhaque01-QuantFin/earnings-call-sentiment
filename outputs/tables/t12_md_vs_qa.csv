@@ -1,0 +1,15 @@
+variable,(1) Prepared remarks,(1) Prepared remarks (se),(2) Q&A,(2) Q&A (se),(3) Both sections,(3) Both sections (se),(4) Both + controls,(4) Both + controls (se)
+FinBERT tone (prepared remarks),10.8,(9.8),,,10.3,(10.1),11.2,(10.4)
+LM tone (prepared remarks),-13.3,(9.1),,,-10.2,(9.5),-9.8,(9.5)
+FinBERT tone (Q&A),,,2.8,(8.2),1.4,(8.4),1.6,(8.4)
+LM tone (Q&A),,,-12.4*,(6.7),-10.2,(7.0),-9.2,(6.9)
+"CAR[0,0] (announcement reaction)",,,,,,,311.2**,(143.5)
+Size (log dollar volume),,,,,,,0.1,(7.7)
+"Momentum [-60,-2]",,,,,,,-212.9***,(72.3)
+"Momentum [-252,-61]",,,,,,,-16.5,(32.0)
+Idiosyncratic volatility,,,,,,,50.0,(1169.4)
+Abnormal volume,,,,,,,4.3,(26.6)
+N,2395,,2387,,2385,,2385,
+adj. R2 (%),0.03,,0.02,,0.01,,0.70,
+Firm clusters,100,,100,,100,,100,
+Date clusters,728,,727,,727,,727,

@@ -1,0 +1,17 @@
+variable,(1) FinBERT,(1) FinBERT (se),(2) LM,(2) LM (se),(3) Both,(3) Both (se),(4) Both + controls,(4) Both + controls (se),(5) Ex-ante tone + controls,(5) Ex-ante tone + controls (se),(6) Firm-demeaned tone + controls,(6) Firm-demeaned tone + controls (se)
+FinBERT net tone,-2.5,(7.1),,,9.2,(8.4),9.5,(8.5),,,,
+LM tone,,,-12.3*,(6.5),-18.2**,(7.4),-16.8**,(7.1),,,,
+"CAR[0,0] (announcement reaction)",,,,,,,315.8**,(144.2),320.9**,(145.5),292.9*,(150.1)
+Size (log dollar volume),,,,,,,-0.1,(7.6),1.5,(7.7),-0.8,(7.8)
+"Momentum [-60,-2]",,,,,,,-208.7***,(71.5),-208.2***,(71.4),-214.8***,(72.1)
+"Momentum [-252,-61]",,,,,,,-11.3,(31.6),-11.7,(31.6),-17.0,(31.1)
+Idiosyncratic volatility,,,,,,,74.1,(1170.3),-54.6,(1188.3),-2.8,(1200.2)
+Abnormal volume,,,,,,,5.1,(26.5),9.6,(27.4),3.0,(26.2)
+FinBERT net tone (ex-ante),,,,,,,,,11.7,(8.9),,
+LM tone (ex-ante),,,,,,,,,-15.9**,(7.6),,
+fb_net_tone_fz,,,,,,,,,,,13.8,(9.6)
+lm_tone_fz,,,,,,,,,,,-12.0,(8.8)
+N,2397,,2397,,2397,,2397,,2347,,2397,
+adj. R2 (%),-0.04,,0.09,,0.10,,0.76,,0.74,,0.70,
+Firm clusters,100,,100,,100,,100,,100,,100,
+Date clusters,728,,728,,728,,728,,714,,728,

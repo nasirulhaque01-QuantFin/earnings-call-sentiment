@@ -1,0 +1,12 @@
+sector,tickers,calls,median_words
+Industrials,17,407,8627.0
+Financials,15,358,8332.0
+Information Technology,14,336,8521.0
+Health Care,12,289,8936.0
+Consumer Discretionary,10,241,9384.0
+Consumer Staples,7,168,8591.0
+Real Estate,6,144,9377.0
+Utilities,6,143,7661.0
+Materials,5,120,8503.0
+Energy,4,96,8371.5
+Communication Services,4,95,8199.0

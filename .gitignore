@@ -1,0 +1,32 @@
+# Local Python and editor files
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local credentials and development history
+.env
+.env.*
+*.pem
+*.key
+*.log
+.codex/
+.claude/
+chat_logs/
+
+/data*/
+/logs/
+/outputs__*/
+/outputs/tables/t18_disagreement_examples.csv
+/outputs/report.*
+/outputs/*.pdf
